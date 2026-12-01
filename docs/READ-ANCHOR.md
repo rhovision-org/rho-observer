@@ -8,7 +8,7 @@ curl --fail-with-body http://127.0.0.1:8088/v1/read-anchor
 
 | Response | Condition |
 | --- | --- |
-| 200 `available`, `unanimous_reports` | Every configured endpoint returned the same complete finalized identity and at least two endpoints reported. |
+| 200 `available`, `unanimous_reports` | Every configured endpoint returned the same complete finalized identity and at least two endpoints reported. The count is of configured endpoints. See the [QLF rationale](ASSURANCE.md#formal-context-for-endpoint-agreement). |
 | 200 `available`, `verified_ancestry` | Full coverage and one verified justification path from the highest reported block through every reported hash down to the lowest. The selected anchor is the lowest. |
 | 503 `stale` | Age from the start of sampling meets or exceeds the configured freshness threshold. |
 | 503 `insufficient_sources` | Fewer than two configured endpoints or at least one report is missing or unusable. |

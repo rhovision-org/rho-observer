@@ -179,6 +179,7 @@ Use a current stable Rust toolchain and the committed `Cargo.lock`. A native rel
 | Argument | Default / requirement | Validation |
 | --- | --- | --- |
 | `--node NAME=URL` | Required; repeat for each endpoint | 1–32 unique labels and normalized URLs |
+| `--upstream SOURCE=NODE,OPERATOR` | Optional; repeat for different endpoints | `SOURCE` names a configured endpoint. Use case-sensitive aliases of 1–64 ASCII letters, digits, dots, underscores or hyphens. |
 | `--timeout-ms` | 3000 | 1–30,000 ms, including response-body consumption |
 | `--ancestry-max-blocks` | 512 | CLI accepts 1–4096 |
 | `once` | One sampling cycle | Prints a JSON report and exits |
@@ -271,6 +272,8 @@ Example report, using illustrative heights, timestamps and hashes:
 ```
 
 Real reports retain every configured row, including failed or incomplete observations.
+
+When upstream declarations are configured and the verdict has a reference, `verdict.upstream_agreement` gives `distinct_nodes`, `distinct_operators` and `undeclared_endpoints` for exactly the endpoints counted in `agreeing_nodes`. For example, `--upstream A=node1,operator1 --upstream B=node1,operator1` makes two matching reports count as one declared upstream node and one declared operator. Reuse an alias across all reports from that upstream. Only aggregate upstream counts are serialized. The declarations are configuration, so establish and verify provenance separately before relying on them. [Assurance matrix](ASSURANCE.md#formal-context-for-endpoint-agreement)
 
 `observed_at_ms` is the **start of the sampling window**, not the time the final request finished. `completed_at_ms` is its end. Requests within one cycle are concurrent, but the sample is not an atomic network snapshot. `duration_ms` and service freshness use monotonic time, so a wall-clock adjustment cannot make an old cached report ready. JSON timestamps use Unix milliseconds; consumers should reject stale/future-clock evidence according to their policy.
 

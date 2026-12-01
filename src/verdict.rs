@@ -22,6 +22,7 @@ pub fn classify(observations: &[Observation]) -> Verdict {
             observed_nodes: observations.len(),
             comparable_nodes: 0,
             agreeing_nodes: 0,
+            upstream_agreement: None,
             summary: "no node returned a comparable finalized snapshot".to_string(),
             reference: None,
         };
@@ -39,6 +40,7 @@ pub fn classify(observations: &[Observation]) -> Verdict {
             observed_nodes: observations.len(),
             comparable_nodes,
             agreeing_nodes,
+            upstream_agreement: None,
             summary: format!("{agreeing_nodes}/{comparable_nodes} comparable nodes agree"),
             reference: Some(reference),
         };
@@ -54,6 +56,7 @@ pub fn classify(observations: &[Observation]) -> Verdict {
             observed_nodes: observations.len(),
             comparable_nodes,
             agreeing_nodes,
+            upstream_agreement: None,
             summary: "comparable nodes report different network or shard identities".to_string(),
             reference: Some(reference),
         };
@@ -84,6 +87,7 @@ pub fn classify(observations: &[Observation]) -> Verdict {
             observed_nodes: observations.len(),
             comparable_nodes,
             agreeing_nodes,
+            upstream_agreement: None,
             summary: format!(
                 "finalized height skew {min_height}..{max_height}; no same-height hash conflict observed; ancestry not established"
             ),
@@ -124,6 +128,7 @@ pub fn classify(observations: &[Observation]) -> Verdict {
         observed_nodes: observations.len(),
         comparable_nodes,
         agreeing_nodes,
+        upstream_agreement: None,
         summary,
         reference: Some(reference),
     }

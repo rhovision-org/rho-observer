@@ -6,9 +6,9 @@ use axum::{
     Json, Router,
 };
 use rchain_observer::{
-    config::{parse_node, validate_targets},
+    config::{parse_node, parse_upstream, validate_targets},
     http::{get_json, SNAPSHOT_BODY_LIMIT},
-    model::{NodeTarget, Observation, VerdictClass},
+    model::{NodeTarget, Observation, Verdict, VerdictClass},
     observer::Observer,
     service::{self, ApiState, CachedReport},
     verdict::classify,
@@ -118,6 +118,31 @@ fn configuration_rejects_ambiguous_targets() {
     assert!(Observer::new(vec![a], Duration::ZERO).is_err());
 }
 
+#[test]
+fn upstream_declarations_require_unique_configured_source_labels() {
+    for input in [
+        "a=",
+        "a=node",
+        "a=node,",
+        "a=https://host,op",
+        "a=n,o,extra",
+    ] {
+        assert!(parse_upstream(input).is_err(), "{input}");
+    }
+    let a = parse_node("a=http://example.com").unwrap();
+    let observer = Observer::new(vec![a], Duration::from_secs(1)).unwrap();
+    assert!(observer
+        .clone()
+        .with_upstreams(vec![parse_upstream("unknown=node,operator").unwrap()])
+        .is_err());
+    assert!(observer
+        .with_upstreams(vec![
+            parse_upstream("a=node,operator").unwrap(),
+            parse_upstream("a=other,operator").unwrap()
+        ])
+        .is_err());
+}
+
 async fn spawn(app: Router) -> (String, tokio::task::JoinHandle<()>) {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}", listener.local_addr().unwrap());
@@ -127,8 +152,8 @@ async fn spawn(app: Router) -> (String, tokio::task::JoinHandle<()>) {
     (url, task)
 }
 
-async fn sample(status: Value, finalized: Value) -> rchain_observer::model::ObservationReport {
-    let (url, task) = spawn(
+async fn sample_endpoint(status: Value, finalized: Value) -> (String, tokio::task::JoinHandle<()>) {
+    spawn(
         Router::new()
             .route(
                 "/api/status",
@@ -145,7 +170,11 @@ async fn sample(status: Value, finalized: Value) -> rchain_observer::model::Obse
                 }),
             ),
     )
-    .await;
+    .await
+}
+
+async fn sample(status: Value, finalized: Value) -> rchain_observer::model::ObservationReport {
+    let (url, task) = sample_endpoint(status, finalized).await;
     let report = Observer::new(
         vec![NodeTarget {
             name: "a".into(),
@@ -158,6 +187,59 @@ async fn sample(status: Value, finalized: Value) -> rchain_observer::model::Obse
     .await;
     task.abort();
     report
+}
+
+#[tokio::test]
+async fn upstream_agreement_counts_only_exact_reference_reports() {
+    let status = json!({"networkId":"testnet","shardId":"/root"});
+    let mut targets = Vec::new();
+    let mut tasks = Vec::new();
+    for (name, hash) in [
+        ("a", "a"),
+        ("b", "a"),
+        ("c", "a"),
+        ("d", "a"),
+        ("e", "b"),
+        ("f", ""),
+    ] {
+        let finalized = json!({"blockInfo":{"blockNumber":8,"blockHash":hash.repeat(64)}});
+        let (url, task) = sample_endpoint(status.clone(), finalized).await;
+        targets.push(parse_node(&format!("{name}={url}")).unwrap());
+        tasks.push(task);
+    }
+    let observer = Observer::new(targets, Duration::from_secs(1)).unwrap();
+    let baseline = serde_json::to_value(observer.observe().await).unwrap();
+    assert!(baseline["verdict"].get("upstream_agreement").is_none());
+    let legacy_verdict: Verdict = serde_json::from_value(baseline["verdict"].clone()).unwrap();
+    assert!(legacy_verdict.upstream_agreement.is_none());
+
+    let declarations = [
+        "a=internal-one,internal-op",
+        "b=internal-one,internal-op",
+        "c=internal-two,internal-op",
+        "e=internal-conflict,internal-other",
+        "f=internal-failed,internal-other",
+    ]
+    .iter()
+    .map(|value| parse_upstream(value).unwrap())
+    .collect();
+    let report = observer
+        .with_upstreams(declarations)
+        .unwrap()
+        .observe()
+        .await;
+    assert_eq!(report.verdict.class, VerdictClass::Majority);
+    assert_eq!(report.verdict.agreeing_nodes, 4);
+    assert_eq!(report.observations.len(), 6);
+    let public = serde_json::to_value(report).unwrap();
+    assert_eq!(
+        public["verdict"]["upstream_agreement"],
+        json!({"distinct_nodes":2,"distinct_operators":1,"undeclared_endpoints":1})
+    );
+    assert!(!public.to_string().contains("internal-"));
+    for task in tasks {
+        task.abort();
+    }
 }
 
 #[tokio::test]

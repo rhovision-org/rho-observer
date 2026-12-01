@@ -6,6 +6,7 @@ This document describes implementation checks, not formal verification or an ind
 |---|---|
 | Failed/incomplete identities do not vote | `malformed_or_failed_rows_never_vote`, `snapshot_identity_validation_and_topology_redaction` |
 | Duplicate labels cannot amplify a report | `repeated_labels_are_excluded_and_hex_case_is_canonical`, configuration rejection tests |
+| Declared upstream counts use only endpoints reporting the exact reference and reveal no aliases | `upstream_agreement_counts_only_exact_reference_reports`, `upstream_declarations_require_unique_configured_source_labels` |
 | Hash letter case does not create a false conflict | Classifier and HTTP identity tests |
 | A higher outlier cannot hide a lower strict majority | `highest_height_cannot_hide_a_lower_strict_majority` with input permutations |
 | Reference ties are deterministic across identity domains | `reference_ties_have_a_total_deterministic_order` |
@@ -37,3 +38,11 @@ Run the complete locked test suite; individual fixtures are not a substitute for
 - Local deterministic tests and CI builds do not establish behavior under every live network fault or replace independent review.
 
 No validator bonds, keys, testnet consensus parameters or shared chain state are changed by these verification commands.
+
+## Formal context for endpoint agreement
+
+`unanimous_reports` counts configured endpoints with the same finalized identity. If three gateways relay a single upstream report, Observer records all three replies. The QLF result **C37** says that appending any deterministic function of a record leaves its predictive uncertainty unchanged, `H(O | D, f(D)) = H(O | D)`. Its independent-evidence witness shows that an additional independent observation can resolve uncertainty left by a record. [QLF C37 and Lean proofs](https://github.com/rhovision-org/quantum-logical-framework/blob/71d38a87a3ffa881eccc56f17c17d8d79d7f4c15/lean/QLF_SocialPrinciples.lean#L247-L284)
+
+In the QLF provenance model, two distinct sources can agree in every world. Observer's optional upstream declarations make overlap visible in aggregate and rely on the deployer's own evidence for every alias. [`separate_not_independent`](https://github.com/rhovision-org/quantum-logical-framework/blob/71d38a87a3ffa881eccc56f17c17d8d79d7f4c15/lean/QLF_CooperativeClosure.lean#L153-L158)
+
+Under **C39**, keeping dissent beside the official record makes the dissent recoverable. The official record alone loses it if two supported histories share that record and differ in dissent. Observer retains missing and conflicting rows alongside the verdict for a similar reason. The QLF theorems concern information in their stated models. Observer's trust, operator independence and consensus assumptions are documented above. [`forks_preserve_dissent`](https://github.com/rhovision-org/quantum-logical-framework/blob/71d38a87a3ffa881eccc56f17c17d8d79d7f4c15/lean/QLF_SocialPrinciples.lean#L320-L330) · [QLF social principles](https://github.com/rhovision-org/quantum-logical-framework/blob/71d38a87a3ffa881eccc56f17c17d8d79d7f4c15/Social_Principles.md)
