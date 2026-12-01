@@ -5,6 +5,13 @@ use crate::model::NodeTarget;
 pub const MAX_NODES: usize = 32;
 pub const MAX_ANCESTRY_BLOCKS: usize = 4096;
 
+#[derive(Debug, Clone)]
+pub struct UpstreamDeclaration {
+    pub(crate) source: String,
+    pub(crate) node: String,
+    pub(crate) operator: String,
+}
+
 pub fn parse_node(value: &str) -> Result<NodeTarget, String> {
     let (name, base_url) = value.split_once('=').ok_or("node must be NAME=URL")?;
     validate_target(NodeTarget {
@@ -13,14 +20,33 @@ pub fn parse_node(value: &str) -> Result<NodeTarget, String> {
     })
 }
 
-fn validate_target(mut node: NodeTarget) -> Result<NodeTarget, String> {
-    if node.name.is_empty()
-        || node.name.len() > 64
-        || !node
-            .name
+pub fn parse_upstream(value: &str) -> Result<UpstreamDeclaration, String> {
+    const FORMAT: &str = "upstream must be SOURCE=NODE,OPERATOR";
+    let (source, upstream) = value.split_once('=').ok_or(FORMAT)?;
+    let (node, operator) = upstream.split_once(',').ok_or(FORMAT)?;
+    if ![source, node, operator].into_iter().all(valid_label) {
+        return Err(
+            "upstream labels must contain 1..64 letters, digits, dots, underscores or hyphens"
+                .to_string(),
+        );
+    }
+    Ok(UpstreamDeclaration {
+        source: source.to_string(),
+        node: node.to_string(),
+        operator: operator.to_string(),
+    })
+}
+
+fn valid_label(label: &str) -> bool {
+    !label.is_empty()
+        && label.len() <= 64
+        && label
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
-    {
+}
+
+fn validate_target(mut node: NodeTarget) -> Result<NodeTarget, String> {
+    if !valid_label(&node.name) {
         return Err(
             "node name must contain 1..64 letters, digits, dots, underscores or hyphens"
                 .to_string(),

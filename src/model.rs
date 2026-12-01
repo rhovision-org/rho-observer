@@ -38,8 +38,18 @@ pub struct Verdict {
     pub observed_nodes: usize,
     pub comparable_nodes: usize,
     pub agreeing_nodes: usize,
+    /// Operator-configured provenance for endpoints matching the exact reference.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub upstream_agreement: Option<UpstreamAgreement>,
     pub summary: String,
     pub reference: Option<FinalizedIdentity>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct UpstreamAgreement {
+    pub distinct_nodes: usize,
+    pub distinct_operators: usize,
+    pub undeclared_endpoints: usize,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]

@@ -8,7 +8,7 @@ use std::{
 use anyhow::{anyhow, Context};
 use clap::{Parser, Subcommand};
 use rchain_observer::{
-    config::{parse_node, MAX_ANCESTRY_BLOCKS},
+    config::{parse_node, parse_upstream, UpstreamDeclaration, MAX_ANCESTRY_BLOCKS},
     model::NodeTarget,
     observer::Observer,
     service::{self, ApiState, CachedReport},
@@ -25,6 +25,10 @@ use tokio::{
 struct Cli {
     #[arg(long = "node", value_parser = parse_node, required = true)]
     nodes: Vec<NodeTarget>,
+
+    /// Declare an upstream for a configured source: SOURCE=NODE,OPERATOR.
+    #[arg(long = "upstream", value_parser = parse_upstream)]
+    upstreams: Vec<UpstreamDeclaration>,
 
     #[arg(long, default_value_t = 3000)]
     timeout_ms: u64,
@@ -56,6 +60,7 @@ async fn main() -> anyhow::Result<()> {
         return Err(anyhow!("ancestry-max-blocks must be between 1 and 4096"));
     }
     let observer = Observer::new(cli.nodes, Duration::from_millis(cli.timeout_ms))?
+        .with_upstreams(cli.upstreams)?
         .with_ancestry_max_blocks(cli.ancestry_max_blocks);
 
     match cli.command {

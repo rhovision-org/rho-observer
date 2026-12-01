@@ -1,5 +1,5 @@
 use std::{
-    collections::HashSet,
+    collections::{HashMap, HashSet},
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
@@ -9,11 +9,11 @@ use serde::Deserialize;
 
 use crate::{
     ancestry::verify_ancestry,
-    config::{validate_targets, MAX_ANCESTRY_BLOCKS},
+    config::{validate_targets, UpstreamDeclaration, MAX_ANCESTRY_BLOCKS},
     http::{get_json, SNAPSHOT_BODY_LIMIT},
     model::{
         AncestryCheck, AncestryClass, FinalizedIdentity, HeightSummary, NodeTarget, Observation,
-        ObservationReport, VerdictClass,
+        ObservationReport, UpstreamAgreement, VerdictClass,
     },
     verdict::{classify, finalized_identity, refine_with_ancestry},
 };
@@ -50,6 +50,7 @@ struct BlockInfo {
 pub struct Observer {
     client: Client,
     nodes: Vec<NodeTarget>,
+    upstreams: HashMap<String, (String, String)>,
     ancestry_max_blocks: usize,
     ancestry_timeout: Duration,
 }
@@ -68,9 +69,34 @@ impl Observer {
         Ok(Self {
             client,
             nodes,
+            upstreams: HashMap::new(),
             ancestry_max_blocks: DEFAULT_ANCESTRY_MAX_BLOCKS,
             ancestry_timeout: timeout.saturating_mul(2),
         })
+    }
+
+    pub fn with_upstreams(
+        mut self,
+        declarations: Vec<UpstreamDeclaration>,
+    ) -> anyhow::Result<Self> {
+        let mut upstreams = HashMap::new();
+        for UpstreamDeclaration {
+            source,
+            node,
+            operator,
+        } in declarations
+        {
+            anyhow::ensure!(
+                self.nodes.iter().any(|target| target.name == source),
+                "upstream source must name a configured node"
+            );
+            anyhow::ensure!(
+                upstreams.insert(source, (node, operator)).is_none(),
+                "configure at most one upstream per source"
+            );
+        }
+        self.upstreams = upstreams;
+        Ok(self)
     }
 
     pub fn with_ancestry_max_blocks(mut self, max_blocks: usize) -> Self {
@@ -97,6 +123,8 @@ impl Observer {
             Vec::new()
         };
         verdict = refine_with_ancestry(verdict, &ancestry_checks);
+        verdict.upstream_agreement =
+            self.upstream_agreement(&observations, verdict.reference.as_ref());
 
         let heights = summarize_heights(&observations);
         ObservationReport {
@@ -109,6 +137,36 @@ impl Observer {
             ancestry_checks,
             verdict,
         }
+    }
+
+    fn upstream_agreement(
+        &self,
+        observations: &[Observation],
+        reference: Option<&FinalizedIdentity>,
+    ) -> Option<UpstreamAgreement> {
+        let reference = reference?;
+        if self.upstreams.is_empty() {
+            return None;
+        }
+        let mut nodes = HashSet::new();
+        let mut operators = HashSet::new();
+        let mut undeclared_endpoints = 0;
+        for observation in observations {
+            if finalized_identity(observation).as_ref() != Some(reference) {
+                continue;
+            }
+            if let Some((node, operator)) = self.upstreams.get(&observation.node) {
+                nodes.insert(node);
+                operators.insert(operator);
+            } else {
+                undeclared_endpoints += 1;
+            }
+        }
+        Some(UpstreamAgreement {
+            distinct_nodes: nodes.len(),
+            distinct_operators: operators.len(),
+            undeclared_endpoints,
+        })
     }
 
     async fn verify_height_skew(

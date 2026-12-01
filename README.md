@@ -30,7 +30,7 @@ A read anchor names a network, shard, height and block hash. Use the hash for ea
 
 `GET /v1/read-anchor` requires a fresh sample and full coverage from at least two configured sources. If they all report the same identity, the evidence is `unanimous_reports`. If sources are at different heights and every reported tip lies on a single verified justification path, the anchor is the lowest reported block and the evidence is `verified_ancestry`. A missing source, conflict, unresolved path or stale sample yields HTTP 503 with a reason.
 
-Observer checks reported identity and verifies the raw block hashes and signatures it traverses for ancestry. Endpoint agreement describes the configured sources. Consensus and operator independence require their own evidence. Use the selected hash with a transport that binds its response to the expected network, shard and block. [Read-anchor API](docs/READ-ANCHOR.md) · [Assurance matrix](docs/ASSURANCE.md)
+Observer checks reported identity and verifies the raw block hashes and signatures it traverses for ancestry. Endpoint agreement describes the configured sources. Consensus and operator independence require their own evidence. Use the selected hash with a transport that binds its response to the expected network, shard and block. [Read-anchor API](docs/READ-ANCHOR.md) · [Formal context for source agreement](docs/ASSURANCE.md#formal-context-for-endpoint-agreement)
 
 ## Try the decision locally
 
