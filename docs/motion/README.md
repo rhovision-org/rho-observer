@@ -1,6 +1,6 @@
 # Evidence before a read
 
-The evidence-flow illustration uses two hypothetical scenarios, not current network measurements:
+The [live Observer dashboard](https://rhovision-org.github.io/rho-observer/) displays the public read-only testnet reports and separately provides six interactive decision examples. The evidence-flow illustration below uses two hypothetical scenarios, not current network measurements:
 
 1. A and B report block 842, while C is missing. The two comparable responses agree, but only two of three configured sources are covered. Observer withholds a read anchor (HTTP 503).
 2. A and B report block 842 and C reports block 841. With full fresh coverage, matching network/shard identity, and a verified justification path through every reported identity, Observer can select block 841 (HTTP 200).

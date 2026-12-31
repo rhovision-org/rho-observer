@@ -8,7 +8,7 @@ I built Observer to make that decision inspectable. It asks several Rholo or RCh
 
 Created by [AixAria](https://github.com/aixaria0).
 
-**[Explore the Rho Observer project site](https://rhovision-org.github.io/rho-observer/)** — an interactive, local illustration of read-anchor decisions.
+**[Open the live Rho Observer dashboard](https://rhovision-org.github.io/rho-observer/)** — current testnet source reports, finalized identities, freshness, and six interactive read-anchor examples.
 
 Forge and Foundry build contracts. Weave can use their finite state tables to generate recovery code. Observer gives the application evidence for a separate network read. [How the projects connect](#what-an-application-does-next)
 
@@ -20,11 +20,13 @@ Forge and Foundry build contracts. Weave can use their finite state tables to ge
 
 Observer is a read-only HTTP watcher, not a Rholo peer, validator or block producer. It gives applications a network-read decision backed by explicit source coverage, freshness and finalized-block identity evidence, without running another full node.
 
-Dan Connolly's [deployment design note](https://git.inference.coop/dckc/mad-skills/src/commit/bb9265c90fc9b39c21ee6e3164cad52eb8be2563/rholo-node-cloudflare/SKILL.md) ([source commit](https://git.inference.coop/dckc/mad-skills/commit/bb9265c90fc9b39c21ee6e3164cad52eb8be2563)) cites Rho Observer as the precedent for a lightweight HTTP watcher. It distinguishes this approach from an experimental container-hosted Rholo observer node whose tip-following behavior was not established. This is an architectural reference, not a claim that Rho Observer itself is deployed on Cloudflare.
+Dan Connolly's [deployment design note](https://git.inference.coop/dckc/mad-skills/src/commit/bb9265c90fc9b39c21ee6e3164cad52eb8be2563/rholo-node-cloudflare/SKILL.md) ([source commit](https://git.inference.coop/dckc/mad-skills/commit/bb9265c90fc9b39c21ee6e3164cad52eb8be2563)) references Rho Observer as the pattern for a lightweight Worker that polls `/api/status` and `/api/last-finalized-block` without a Container. The existing Observer service uses those two HTTP endpoints; the dashboard displays its aggregate report. This is distinct from running a Rholo peer or validator.
 
 ## Open a report
 
-The public testnet Observer is a quick way to see what an application receives. With curl and Python 3, fetch its read-only report.
+The [live dashboard](https://rhovision-org.github.io/rho-observer/) displays reachable and comparable sources, reported identities, latest and finalized heights, block hashes and observation time. It refreshes the read-only report every 15 seconds while visible, distinguishes stale and unavailable reports, and keeps the six illustrative decision scenarios separate from live data.
+
+For the original machine-readable report:
 
 ```sh
 curl -fsS https://testnet.rhobot.net/observer/v1/observation | python3 -m json.tool
@@ -32,7 +34,7 @@ curl -fsS https://testnet.rhobot.net/observer/v1/observation | python3 -m json.t
 
 Start with `observations` for the per-node rows and `verdict` for the comparison. Three identical reports and one missing report mean three of three comparable sources agree and coverage is three of four. Each sample carries its starting time so a client can distinguish a fresh result from an old one.
 
-Rholox is a browser workspace for RChain. Its Observer panel consumes these reports and shows the per-source evidence and its freshness. There is a separate API for applications that need to select a block rather than display the whole report. [Rholox browser workspace](https://sunaria.si/Rholox/) · [Public observation endpoint](https://testnet.rhobot.net/observer/v1/observation) · [Rholox consumer source](https://github.com/aixaria0/Rholox/blob/main/src/RhoObserverPanel.tsx)
+Rholox is a browser workspace for RChain. Its Observer panel consumes these reports and shows the per-source evidence and its freshness. There is a separate API for applications that need to select a block rather than display the whole report. [Observer dashboard](https://rhovision-org.github.io/rho-observer/) · [Public observation endpoint](https://testnet.rhobot.net/observer/v1/observation) · [Rholox consumer source](https://github.com/aixaria0/Rholox/blob/main/src/RhoObserverPanel.tsx)
 
 ## Ask for a read anchor
 
