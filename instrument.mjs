@@ -20,7 +20,7 @@ if (typeof document !== "undefined") {
     const f=describe(key);
     for(const [i, name] of ["a","b","c"].entries()) {
       const item=byId("source-"+name), [value,detail,modifier]=f.reports[i];
-      item.className="source"+(modifier?" "+modifier:"");
+      item.setAttribute("class","source"+(modifier?" "+modifier:""));
       item.querySelector(".source-value").textContent=value;
       item.querySelector(".source-detail").textContent=detail;
     }
@@ -30,6 +30,10 @@ if (typeof document !== "undefined") {
     byId("coverage").textContent=f.coverage;
     byId("classification").textContent=f.kind;
     stage.dataset.decision=f.available?"available":"withheld";
+    stage.dataset.classification=f.kind;
+    byId("core-code").textContent=f.available?"200":"503";
+    byId("core-label").textContent=f.available?"AVAILABLE":"WITHHELD";
+    document.querySelector(".observatory").setAttribute("aria-label", "Illustrative reports "+f.reports.map(([value,detail],i)=>"Source "+["A","B","C"][i]+" "+value+" "+detail).join("; ")+"; "+f.http+" "+f.decision);
     stage.classList.remove("replay");
     void stage.offsetWidth;
     stage.classList.add("replay");
