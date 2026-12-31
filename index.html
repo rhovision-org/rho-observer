@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101a23">
+<meta name="description" content="Rho Observer — inspect the evidence that supports a network read. An interactive illustrated guide to coverage, freshness and verified ancestry.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Rho Observer — Evidence before a read</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<script type="module" src="instrument.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#instrument">Skip to the instrument</a>
+<div class="wrap">
+<header class="masthead">
+  <a class="wordmark" href="./" aria-label="Rho Observer home"><img src="mark.svg" width="38" height="38" alt=""><span>RHO<span class="muted">/</span>OBSERVER<small>RHOVISION</small></span></a>
+  <a class="quiet-link" href="https://github.com/rhovision-org/rho-observer">Source &amp; docs <span aria-hidden="true">↗</span></a>
+</header>
+<main>
+<section class="intro">
+  <div class="intro-copy">
+    <p class="eyebrow"><span class="dot"></span>READ-ONLY NETWORK EVIDENCE</p>
+    <h1>Evidence<br>before a <em>read.</em></h1>
+    <p class="lead">Two nodes agree. A third is missing. Which block should your application trust for its next read?</p>
+    <p class="blurb">Observer compares reports from Rholo and RChain nodes, keeps gaps visible, and provides a block identity when the evidence supports one.</p>
+    <a class="primary-link" href="#instrument">Explore the decision <span aria-hidden="true">↓</span></a>
+  </div>
+  <aside class="intro-note">
+    <p class="eyebrow">THE PRINCIPLE</p>
+    <p class="principle">Agreement is not the same as complete evidence.</p>
+    <p>Missing sources, stale samples, conflicting identities and unresolved ancestry can all prevent a read anchor.</p>
+    <a href="https://testnet.rhobot.net/observer/v1/observation" class="plain-link">Open actual public observation ↗</a>
+  </aside>
+</section>
+<section class="instrument" id="instrument" aria-labelledby="instrument-title">
+  <div class="instrument-head">
+    <div><p class="eyebrow">01 / DECISION INSTRUMENT</p><h2 id="instrument-title">See the boundary.</h2></div>
+    <span class="fixture-label"><span aria-hidden="true">◇</span> LOCAL ILLUSTRATION · NOT LIVE</span>
+  </div>
+  <fieldset class="scenario-set">
+    <legend>Choose an evidence scenario</legend>
+    <div class="scenario-grid">
+      <button type="button" class="scenario" data-case="missing" aria-pressed="true"><span>01</span>Missing source</button>
+      <button type="button" class="scenario" data-case="same" aria-pressed="false"><span>02</span>Full agreement</button>
+      <button type="button" class="scenario" data-case="ancestry" aria-pressed="false"><span>03</span>Verified ancestry</button>
+      <button type="button" class="scenario" data-case="stale" aria-pressed="false"><span>04</span>Stale sample</button>
+      <button type="button" class="scenario" data-case="conflict" aria-pressed="false"><span>05</span>Conflict</button>
+      <button type="button" class="scenario" data-case="unresolved" aria-pressed="false"><span>06</span>Unresolved path</button>
+    </div>
+  </fieldset>
+  <div class="evidence" data-decision="withheld">
+    <div class="report-stage">
+      <p class="eyebrow">REPORTED FINALIZED BLOCKS</p>
+      <div class="source-list" aria-label="Illustrative source reports">
+        <div class="source" id="source-a"><span class="source-id">A</span><div><strong class="source-value">842</strong><small class="source-detail">Identity α</small></div><span class="signal" aria-hidden="true"></span></div>
+        <div class="source" id="source-b"><span class="source-id">B</span><div><strong class="source-value">842</strong><small class="source-detail">Identity α</small></div><span class="signal" aria-hidden="true"></span></div>
+        <div class="source absent" id="source-c"><span class="source-id">C</span><div><strong class="source-value">Missing</strong><small class="source-detail">No report</small></div><span class="signal" aria-hidden="true"></span></div>
+      </div>
+    </div>
+    <div class="gate" aria-hidden="true">
+      <svg viewBox="0 0 180 250" preserveAspectRatio="xMidYMid meet">
+        <path class="path" d="M0 42H24Q45 42 55 65L82 125M0 125H82M0 208H24Q45 208 55 185L82 125M98 125H180"/>
+        <path class="pulse" d="M0 125H82M98 125H180"/>
+        <circle class="outer-ring" cx="90" cy="125" r="43"/><circle class="inner-ring" cx="90" cy="125" r="30"/><circle cx="90" cy="125" r="19" class="core"/>
+        <path class="stop-mark" d="M83 118L97 132M97 118L83 132"/><path class="go-mark" d="M80 125L87 132L102 117"/>
+      </svg>
+      <span>Evidence gate</span>
+    </div>
+    <div class="result-stage" aria-live="polite" aria-atomic="true">
+      <p class="eyebrow">READ DECISION</p>
+      <p id="http" class="http">HTTP 503</p>
+      <h3 id="decision">Anchor withheld</h3>
+      <p id="reason">Two comparable sources agree, but one configured source is missing.</p>
+      <dl class="read-details">
+        <div><dt>Coverage</dt><dd id="coverage">2 / 3</dd></div>
+        <div><dt>Result</dt><dd id="classification">insufficient_sources</dd></div>
+      </dl>
+    </div>
+  </div>
+  <noscript><p>JavaScript is disabled: the missing-source example above remains available. See the <a href="https://github.com/rhovision-org/rho-observer/blob/main/docs/READ-ANCHOR.md">read-anchor rules</a> for all conditions.</p></noscript>
+  <p class="instrument-foot"><span>Illustrative heights and identities only.</span> No requests to any network endpoint are made by this instrument.</p>
+</section>
+<section class="explanation" aria-labelledby="explanation-title">
+  <div>
+    <p class="eyebrow">02 / THE GUARANTEE</p>
+    <h2 id="explanation-title">Make the read<br>inspectable.</h2>
+  </div>
+  <div class="explanation-copy">
+    <p>Observer returns a read anchor only when the configured sources provide fresh, complete and compatible evidence. A successful anchor identifies a network, shard, block height and block hash.</p>
+    <div class="rule-row"><span>01</span><div><h3>Unanimous reports</h3><p>Every source reports the same complete finalized identity; at least two configured endpoints are required.</p></div></div>
+    <div class="rule-row"><span>02</span><div><h3>Verified ancestry</h3><p>A raw justification path is checked against hashes and signatures through every reported identity. The lowest report on that path is selected.</p></div></div>
+    <p class="boundary">Application reads still need transport-level binding to the expected network, shard and hash. Endpoint agreement is not proof of consensus or independent operators.</p>
+  </div>
+</section>
+<section class="reference" aria-labelledby="reference-title">
+  <p class="eyebrow">03 / THE ARCHITECTURE</p>
+  <h2 id="reference-title">A watcher, not another node.</h2>
+  <p>Observer is a read-only HTTP watcher, distinct from a Rholo peer, validator or block producer. Dan Connolly's deployment design note cites Rho Observer as a precedent for a lightweight watcher, separately from an experimental container-hosted observer node. This citation does not establish a Cloudflare deployment of this project.</p>
+  <a class="plain-link" href="https://git.inference.coop/dckc/mad-skills/src/commit/bb9265c90fc9b39c21ee6e3164cad52eb8be2563/rholo-node-cloudflare/SKILL.md">Read Dan Connolly’s pinned design note ↗</a>
+  <a class="commit mono" href="https://git.inference.coop/dckc/mad-skills/commit/bb9265c90fc9b39c21ee6e3164cad52eb8be2563">Commit bb9265c90f</a>
+</section>
+<section class="links" aria-label="Explore the implementation">
+  <a href="https://testnet.rhobot.net/observer/v1/observation">Public observation API<small>Read-only JSON · actual service</small><span aria-hidden="true">↗</span></a>
+  <a href="https://github.com/rhovision-org/rho-observer/blob/main/docs/READ-ANCHOR.md">Read-anchor specification<small>Conditions, response schema and evidence scope</small><span aria-hidden="true">↗</span></a>
+  <a href="https://sunaria.si/Rholox/">Rholox workspace<small>Separate browser application</small><span aria-hidden="true">↗</span></a>
+  <a href="https://github.com/rhovision-org/rho-observer">Repository &amp; setup<small>Rust implementation · operations · tests</small><span aria-hidden="true">↗</span></a>
+</section>
+</main>
+<footer><span>Rho Observer · created by <a href="https://github.com/aixaria0">AixAria</a> · RhoVision</span><a href="https://github.com/rhovision-org/rho-observer/blob/main/LICENSE">Apache-2.0</a></footer>
+</div>
+</body>
+</html>
