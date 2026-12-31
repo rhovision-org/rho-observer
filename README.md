@@ -8,6 +8,8 @@ I built Observer to make that decision inspectable. It asks several Rholo or RCh
 
 Created by [AixAria](https://github.com/aixaria0).
 
+**[Explore the Rho Observer project site](https://rhovision-org.github.io/rho-observer/)** — an interactive, local illustration of read-anchor decisions.
+
 Forge and Foundry build contracts. Weave can use their finite state tables to generate recovery code. Observer gives the application evidence for a separate network read. [How the projects connect](#what-an-application-does-next)
 
 ![Illustrative examples: two matching reports with a missing third source yield HTTP 503; full fresh coverage and a verified path from 842 to 841 yield HTTP 200 at 841.](docs/motion/evidence-flow.svg)
