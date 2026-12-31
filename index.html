@@ -6,11 +6,12 @@
 <meta name="theme-color" content="#f6f3ec">
 <meta name="color-scheme" content="light">
 <meta name="description" content="Rho Observer — an evidence observatory for read-anchor decisions.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://testnet.rhobot.net; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Rho Observer · Evidence observatory</title>
 <link rel="icon" href="mark.b0a89fe71a68e30d.svg" type="image/svg+xml">
-<link rel="stylesheet" href="site.d7ff827133c5ceec.css">
+<link rel="stylesheet" href="site.f421bd923cbd63df.css">
 <script type="module" src="instrument.bc5303cc5865a943.mjs"></script>
+<script type="module" src="live.0dc2bae5828d0fb7.mjs"></script>
 </head>
 <body>
 <a class="skip" href="#instrument">Skip to the instrument</a>
@@ -20,9 +21,16 @@
 <nav aria-label="Site links"><a href="https://github.com/rhovision-org/rho-observer">Source ↗</a><a href="https://testnet.rhobot.net/observer/v1/observation">Public API ↗</a></nav>
 </header>
 <main>
+<section id="live-panel" class="live-panel" aria-labelledby="live-title" data-state="loading">
+<div class="live-head"><div><p class="kicker">RHOVISION / TESTNET</p><h1 id="live-title">Live network observation</h1></div><div class="live-tools"><span id="live-tag" role="status">CHECKING</span><button id="live-refresh" type="button">Refresh ↻</button></div></div>
+<p class="intro">A read-only view of reported finalized block identities from the current Rho Observer service. Refreshes every 15 seconds while open.</p>
+<div class="live-metrics"><div><span>Reachable sources</span><strong id="live-coverage">—</strong></div><div><span>Comparable reports</span><strong id="live-comparable">—</strong></div><div><span>Reported identity</span><strong id="live-result">Waiting for report</strong></div></div>
+<div class="live-table-wrap"><table class="live-table"><caption>Source reports</caption><thead><tr><th>Source</th><th>Evidence</th><th>Latest</th><th>Finalized</th><th>Hash</th></tr></thead><tbody id="live-rows"></tbody></table></div>
+<p class="live-note"><time id="live-time">—</time> · <a href="https://testnet.rhobot.net/observer/v1/observation">Original JSON ↗</a><br><span id="live-message">Checking the public read-only endpoint…</span></p>
+</section>
 <section id="instrument" aria-labelledby="heading">
 <div class="section-head">
-<div><p class="kicker">01 — Evidence observatory</p><h1 id="heading">Can we read this block?</h1><p class="intro">Three reported identities. One evidence decision. Explore why agreement alone is not sufficient.</p></div>
+<div><p class="kicker">01 — Evidence observatory</p><h2 id="heading">Can we read this block?</h2><p class="intro">Three reported identities. One evidence decision. Explore why agreement alone is not sufficient.</p></div>
 <span class="mode"><i aria-hidden="true"></i> ILLUSTRATION <span>·</span> NOT LIVE</span>
 </div>
 <fieldset class="scenario-set">
@@ -39,47 +47,39 @@
 <div class="evidence" data-decision="withheld" data-classification="insufficient_sources">
 <figure class="plate">
 <figcaption><span>FIG 01 / REPORTED FINALIZED IDENTITIES</span><span>SCHEMATIC</span></figcaption>
-<svg class="observatory" xmlns="http://www.w3.org/2000/svg" viewBox="60 20 500 395" role="img" aria-label="Illustrative source reports A 842 identity alpha, B 842 identity alpha, C missing; HTTP 503 anchor withheld">
-<defs>
-<radialGradient id="halo"><stop offset="0" stop-color="#e6b18a" stop-opacity=".26"/><stop offset="1" stop-color="#f6f3ec" stop-opacity="0"/></radialGradient>
-<radialGradient id="accepted"><stop offset="0" stop-color="#b6c9ed" stop-opacity=".45"/><stop offset="1" stop-color="#f6f3ec" stop-opacity="0"/></radialGradient>
-<pattern id="points" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".6" fill="#bbb8af"/></pattern>
-</defs>
+<svg class="observatory" xmlns="http://www.w3.org/2000/svg" viewBox="100 23 420 330" role="img" aria-label="Illustrative source reports A 842 identity alpha, B 842 identity alpha, C missing; HTTP 503 anchor withheld">
 <g class="geometry" aria-hidden="true">
-<circle cx="310" cy="221" r="174" fill="url(#points)" opacity=".37"/>
-<circle class="orbit" cx="310" cy="221" r="168"/><circle class="orbit faint" cx="310" cy="221" r="137"/><circle class="orbit faint" cx="310" cy="221" r="105"/>
-<path class="orbit fine" d="M310 46V396M136 221H484M187 98L433 344M187 344L433 98"/>
-<path class="orbit arc-accent" d="M158 149A168 168 0 0 1 268 58M462 293A168 168 0 0 1 352 384"/>
-<circle class="orbit" cx="310" cy="221" r="74"/>
-<circle class="halo" cx="310" cy="221" r="104"/>
+<circle class="orbit" cx="310" cy="213" r="120"/>
+<circle class="orbit inner-guide" cx="310" cy="213" r="86"/>
 </g>
 <g class="source" id="source-a">
-<path class="trace" d="M310 108V153"/><path class="travel" d="M310 108V153"/>
-<circle class="node-halo" cx="310" cy="83" r="27"/><circle class="node" cx="310" cy="83" r="18"/>
-<text class="source-id" x="310" y="89" text-anchor="middle">A</text>
-<text class="source-value" x="342" y="74">842</text>
-<text class="source-detail" x="342" y="92">Identity α</text>
+<path class="trace" d="M310.000 116.000L310.000 151.000"/><path class="travel" d="M310.000 116.000L310.000 151.000"/>
+<circle class="node-halo" cx="310.000" cy="93.000" r="23"/><circle class="node" cx="310.000" cy="93.000" r="17"/>
+<text class="source-id" x="310.000" y="98.500" text-anchor="middle">A</text>
+<text class="source-value" x="310.000" y="48.000" text-anchor="middle">842</text>
+<text class="source-detail" x="310.000" y="65.000" text-anchor="middle">Identity α</text>
 </g>
 <g class="source" id="source-b">
-<path class="trace" d="M188 288Q227 268 247 250"/><path class="travel" d="M188 288Q227 268 247 250"/>
-<circle class="node-halo" cx="165" cy="302" r="27"/><circle class="node" cx="165" cy="302" r="18"/>
-<text class="source-id" x="165" y="308" text-anchor="middle">B</text>
-<text class="source-value" x="128" y="348" text-anchor="middle">842</text>
-<text class="source-detail" x="128" y="368" text-anchor="middle">Identity α</text>
+<path class="trace" d="M225.996 261.500L256.306 244.000"/><path class="travel" d="M225.996 261.500L256.306 244.000"/>
+<circle class="node-halo" cx="206.077" cy="273.000" r="23"/><circle class="node" cx="206.077" cy="273.000" r="17"/>
+<text class="source-id" x="206.077" y="278.500" text-anchor="middle">B</text>
+<text class="source-value" x="171.077" y="317.000" text-anchor="middle">842</text>
+<text class="source-detail" x="171.077" y="334.000" text-anchor="middle">Identity α</text>
 </g>
 <g class="source absent" id="source-c">
-<path class="trace" d="M432 288Q393 268 373 250"/><path class="travel" d="M432 288Q393 268 373 250"/>
-<circle class="node-halo" cx="455" cy="302" r="27"/><circle class="node" cx="455" cy="302" r="18"/>
-<text class="source-id" x="455" y="308" text-anchor="middle">C</text>
-<text class="source-value" x="492" y="348" text-anchor="middle">Missing</text>
-<text class="source-detail" x="492" y="368" text-anchor="middle">No report</text>
+<path class="trace" d="M394.004 261.500L363.694 244.000"/><path class="travel" d="M394.004 261.500L363.694 244.000"/>
+<circle class="node-halo" cx="413.923" cy="273.000" r="23"/><circle class="node" cx="413.923" cy="273.000" r="17"/>
+<text class="source-id" x="413.923" y="278.500" text-anchor="middle">C</text>
+<text class="source-value" x="448.923" y="317.000" text-anchor="middle">Missing</text>
+<text class="source-detail" x="448.923" y="334.000" text-anchor="middle">No report</text>
 </g>
 <g class="core" aria-hidden="true">
-<circle class="core-ring" cx="310" cy="221" r="68"/><circle class="core-inner" cx="310" cy="221" r="56"/>
-<path class="stop-mark" d="M302 180L318 196M318 180L302 196"/>
-<path class="go-mark" d="M300 187L307 194L320 179"/>
-<text class="core-code" id="core-code" x="310" y="232" text-anchor="middle">503</text>
-<text class="core-label" id="core-label" x="310" y="252" text-anchor="middle">WITHHELD</text>
+<circle class="core-ring" cx="310" cy="213" r="58"/>
+<circle class="core-inner" cx="310" cy="213" r="52"/>
+<path class="stop-mark" d="M304 179L316 191M316 179L304 191"/>
+<path class="go-mark" d="M301 185L307 191L318 179"/>
+<text class="core-code" id="core-code" x="310" y="225" text-anchor="middle">503</text>
+<text class="core-label" id="core-label" x="310" y="242" text-anchor="middle">WITHHELD</text>
 </g>
 </svg>
 <figcaption class="legend"><span><i class="swatch accepted"></i> Report received</span><span><i class="swatch missing"></i> Unusable or missing</span><span><i class="swatch gate"></i> Read gate</span></figcaption>
@@ -97,19 +97,19 @@
 </aside>
 </div>
 <noscript><p>This static example shows missing-source refusal. Enable JavaScript to explore the six local scenarios.</p></noscript>
-<p class="disclosure">Fixture heights and identities are theoretical examples. This page never contacts the network or claims live measurements. <a href="https://testnet.rhobot.net/observer/v1/observation">Actual read-only observation ↗</a></p>
+<p class="disclosure">Explore six illustrative report patterns. For live data, open the separate read-only endpoint. <a href="https://testnet.rhobot.net/observer/v1/observation">Actual read-only observation ↗</a></p>
 </section>
 <section class="lower" aria-labelledby="rules">
 <div class="section-title"><p class="kicker">02 — Reading the result</p><h2 id="rules">Two ways to select an anchor.</h2></div>
 <div class="definitions">
 <article><h3>01 / Unanimous reports</h3><p>Every source reports the same complete finalized identity. A minimum of two configured endpoints is required.</p></article>
 <article><h3>02 / Verified ancestry</h3><p>One raw justification path passes through every reported identity, with hashes and signatures checked. The lowest report on that path is selected.</p></article>
-<p class="footnote">A returned identity does not prove consensus or operator independence. Application reads must still bind the response to the expected network, shard and hash. <a href="https://github.com/rhovision-org/rho-observer/blob/main/docs/READ-ANCHOR.md">Full rules ↗</a></p>
+<p class="footnote">A returned identity does not prove consensus or operator independence. Application reads must still bind the response to the expected network, shard and hash. <a href="https://github.com/rhovision-org/rho-observer/blob/main/docs/READ-ANCHOR.md">Full rules&nbsp;↗</a></p>
 </div>
 </section>
 <section class="lower reference" aria-labelledby="architecture">
-<div class="section-title"><p class="kicker">03 — Architecture</p><h2 id="architecture">A watcher, not another node.</h2></div>
-<div><p>Observer is a read-only HTTP watcher. Dan Connolly’s deployment design note cites it as a lightweight watcher precedent, distinct from an experimental container-hosted Rholo observer node. This does not establish that Observer runs on Cloudflare.</p><p><a href="https://git.inference.coop/dckc/mad-skills/src/commit/bb9265c90fc9b39c21ee6e3164cad52eb8be2563/rholo-node-cloudflare/SKILL.md">Dan Connolly’s pinned note ↗</a> <a class="commit" href="https://git.inference.coop/dckc/mad-skills/commit/bb9265c90fc9b39c21ee6e3164cad52eb8be2563">bb9265c90f</a></p></div>
+<div class="section-title"><p class="kicker">03 — Architecture</p><h2 id="architecture">A lightweight read-only watcher.</h2></div>
+<div><p>Rho Observer checks reported finalized block identities over HTTP and returns an evidence-backed read anchor when the configured sources support one. Dan Connolly references this lightweight watcher pattern in his Rholo deployment design.</p><p><a href="https://git.inference.coop/dckc/mad-skills/src/commit/bb9265c90fc9b39c21ee6e3164cad52eb8be2563/rholo-node-cloudflare/SKILL.md">Dan Connolly’s pinned note ↗</a> <a class="commit" href="https://git.inference.coop/dckc/mad-skills/commit/bb9265c90fc9b39c21ee6e3164cad52eb8be2563">bb9265c90f</a></p></div>
 </section>
 <nav class="resource-links" aria-label="Project resources">
 <a href="https://github.com/rhovision-org/rho-observer">Repository & setup <span>↗</span></a><a href="https://testnet.rhobot.net/observer/v1/observation">Public observation JSON <span>↗</span></a>
