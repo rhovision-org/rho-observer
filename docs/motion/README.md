@@ -1,13 +1,18 @@
 # Evidence before a read
 
-Two responding sources report block 842. Observer can record agreement among them while reporting two of three sources covered. It withholds the anchor. When the last source reports 841, the example has full coverage. A verified raw justification path from 842 to 841 allows a read at 841.
+The evidence-flow illustration uses two hypothetical scenarios, not current network measurements:
 
-The radar sweep represents sampling, and the marks on A, B and C show the source labels, not validator weights. The block heights illustrate the verified-ancestry case. [Static storyboard](overview.png) · [Read-anchor rules](../READ-ANCHOR.md)
+1. A and B report block 842, while C is missing. The two comparable responses agree, but only two of three configured sources are covered. Observer withholds a read anchor (HTTP 503).
+2. A and B report block 842 and C reports block 841. With full fresh coverage, matching network/shard identity, and a verified justification path through every reported identity, Observer can select block 841 (HTTP 200).
 
-The graphic uses cyan instrument marks and DejaVu Sans plus DejaVu Sans Mono. Regenerate with Python, Pillow, fontconfig and those fonts installed.
+Heights alone do not establish ancestry: the raw justification path must be verified against content hashes and signatures. Conflicting, stale or unresolved observations also withhold the anchor. Read the [full read-anchor rules](../READ-ANCHOR.md).
+
+[Static storyboard](evidence-flow.png) · [SVG source](evidence-flow.svg)
+
+The self-contained SVG uses a short decorative evidence pulse; all decision text is visible when animation is unsupported, and reduced-motion settings disable the pulse. The animation lasts at most 4.4 seconds. The static PNG is rendered from that SVG:
 
 ```sh
-python3 docs/motion/render.py
+inkscape evidence-flow.svg --export-type=png --export-filename=evidence-flow.png --export-width=800
 ```
 
-The command writes the GIF and the static PNG beside the renderer.
+The original radar study (`overview.gif`, `overview.png`, `render.py`) remains in the repository as a separate historical illustration. It is not used by the current README.

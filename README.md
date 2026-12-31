@@ -1,5 +1,7 @@
 # Rho Observer
 
+**Read evidence before choosing a block.**
+
 Two nodes report the same finalized block. A third goes quiet. Your app has a promising answer and an incomplete picture. Which block should it read?
 
 I built Observer to make that decision inspectable. It asks several Rholo or RChain nodes what they saw, keeps missing and conflicting replies visible, and gives an app a block to read when the evidence supports one.
@@ -8,9 +10,15 @@ Created by [AixAria](https://github.com/aixaria0).
 
 Forge and Foundry build contracts. Weave can use their finite state tables to generate recovery code. Observer gives the application evidence for a separate network read. [How the projects connect](#what-an-application-does-next)
 
-![Observer receives two matching reports while a third source is offline and withholds the read anchor. The third source then reports block 841. A verified path from 842 to 841 makes 841 the anchor.](docs/motion/overview.gif)
+![Illustrative examples: two matching reports with a missing third source yield HTTP 503; full fresh coverage and a verified path from 842 to 841 yield HTTP 200 at 841.](docs/motion/evidence-flow.svg)
 
-[Static storyboard](docs/motion/overview.png) · [Text walkthrough](docs/motion/README.md)
+[Static storyboard](docs/motion/evidence-flow.png) · [Text walkthrough](docs/motion/README.md)
+
+## Where Observer fits
+
+Observer is a read-only HTTP watcher, not a Rholo peer, validator or block producer. It gives applications a network-read decision backed by explicit source coverage, freshness and finalized-block identity evidence, without running another full node.
+
+Dan Connolly's [deployment design note](https://git.inference.coop/dckc/mad-skills/src/commit/bb9265c90fc9b39c21ee6e3164cad52eb8be2563/rholo-node-cloudflare/SKILL.md) ([source commit](https://git.inference.coop/dckc/mad-skills/commit/bb9265c90fc9b39c21ee6e3164cad52eb8be2563)) cites Rho Observer as the precedent for a lightweight HTTP watcher. It distinguishes this approach from an experimental container-hosted Rholo observer node whose tip-following behavior was not established. This is an architectural reference, not a claim that Rho Observer itself is deployed on Cloudflare.
 
 ## Open a report
 
@@ -22,7 +30,7 @@ curl -fsS https://testnet.rhobot.net/observer/v1/observation | python3 -m json.t
 
 Start with `observations` for the per-node rows and `verdict` for the comparison. Three identical reports and one missing report mean three of three comparable sources agree and coverage is three of four. Each sample carries its starting time so a client can distinguish a fresh result from an old one.
 
-Rholox is a browser workspace for RChain. Its Observer panel consumes these reports and shows the per-source evidence and its freshness. There is a separate API for applications that need to select a block rather than display the whole report. [Public observation endpoint](https://testnet.rhobot.net/observer/v1/observation) · [Rholox consumer source](https://github.com/aixaria0/Rholox/blob/main/src/RhoObserverPanel.tsx)
+Rholox is a browser workspace for RChain. Its Observer panel consumes these reports and shows the per-source evidence and its freshness. There is a separate API for applications that need to select a block rather than display the whole report. [Rholox browser workspace](https://sunaria.si/Rholox/) · [Public observation endpoint](https://testnet.rhobot.net/observer/v1/observation) · [Rholox consumer source](https://github.com/aixaria0/Rholox/blob/main/src/RhoObserverPanel.tsx)
 
 ## Ask for a read anchor
 

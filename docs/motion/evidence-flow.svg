@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="title desc">
+  <title id="title">Rho Observer — evidence before a read</title>
+  <desc id="desc">Illustrative examples, not live measurements. With source C missing, two matching reports cover only two of three sources and the anchor is withheld with HTTP 503. When all sources report, a verified justification path from 842 to 841 supports a read at 841, HTTP 200. Freshness and identity checks are required in both examples.</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill:#f5f8fc; }
+    .mono { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+    .section { font-size:21px; font-weight:650; }
+    .label { font-size:18px; font-weight:550; }
+    .small { font-size:16px; fill:#a8b9cc; }
+    .badge { font-size:16px; font-weight:700; }
+    .number { font-size:24px; font-weight:700; }
+    .wire { fill:none; stroke:#53708a; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .signal { fill:none; stroke:#57d9ba; stroke-width:3; stroke-linecap:round; stroke-dasharray:12 110; opacity:0; animation: flow 2.2s ease-in-out 2; }
+    .missing { stroke:#f8bc70; stroke-dasharray:5 8; }
+    .outline { stroke:#29465b; stroke-width:1.25; }
+    .amber { fill:#f8bc70; }
+    .mint { fill:#6fe2c3; }
+    @keyframes flow { from { stroke-dashoffset:130; opacity:.15; } 55% { opacity:1; } to { stroke-dashoffset:0; opacity:.15; } }
+    @media (prefers-reduced-motion: reduce) { .signal { animation:none; opacity:0; } }
+  </style>
+  <defs>
+    <linearGradient id="shell" x2="1" y2="1">
+      <stop stop-color="#0a1725"/><stop offset="1" stop-color="#0a101c"/>
+    </linearGradient>
+    <linearGradient id="top" x2="1" y2="0">
+      <stop stop-color="#183042"/><stop offset="1" stop-color="#14212f"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#245d61" stop-opacity=".32"/><stop offset="1" stop-color="#245d61" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" rx="26" fill="url(#shell)"/>
+  <ellipse cx="631" cy="88" rx="210" ry="150" fill="url(#glow)"/>
+  <circle cx="43" cy="47" r="14" fill="none" stroke="#6fe2c3" stroke-width="2"/>
+  <circle cx="43" cy="47" r="6" fill="none" stroke="#6fe2c3" stroke-width="2"/>
+  <circle cx="43" cy="47" r="2.5" fill="#6fe2c3"/>
+  <text x="76" y="45" font-size="28" font-weight="720">Evidence before a read</text>
+  <text x="76" y="72" class="small">RHO OBSERVER  /  ILLUSTRATIVE SCENARIOS</text>
+  <path d="M30 100H770" stroke="#29465b" stroke-width="1"/>
+
+  <!-- Scenario one: incomplete source coverage. No accepted anchor. -->
+  <rect x="30" y="117" width="740" height="192" rx="19" fill="url(#top)" class="outline"/>
+  <circle cx="52" cy="145" r="5" fill="#f8bc70"/>
+  <text x="67" y="152" class="section">01  Incomplete coverage</text>
+  <text x="745" y="151" text-anchor="end" class="small mono">2 / 3 observed</text>
+  <g>
+    <rect x="52" y="177" width="85" height="88" rx="15" fill="#0c202b" class="outline"/>
+    <rect x="148" y="177" width="85" height="88" rx="15" fill="#0c202b" class="outline"/>
+    <rect x="244" y="177" width="85" height="88" rx="15" fill="#221f22" stroke="#8e6650"/>
+    <text x="94" y="202" text-anchor="middle" class="small">A</text>
+    <text x="190" y="202" text-anchor="middle" class="small">B</text>
+    <text x="286" y="202" text-anchor="middle" class="small">C</text>
+    <text x="94" y="236" text-anchor="middle" class="number mono">842</text>
+    <text x="190" y="236" text-anchor="middle" class="number mono">842</text>
+    <text x="286" y="233" text-anchor="middle" class="small amber">Missing</text>
+  </g>
+  <path d="M137 221H148 M233 221H244" stroke="#446074" stroke-width="1"/>
+  <path class="wire" d="M329 221H375"/>
+  <path class="wire missing" d="M375 221H415"/>
+  <circle cx="397" cy="221" r="15" fill="#211f24" stroke="#f8bc70" stroke-width="1.5"/>
+  <path d="M391 215L403 227 M403 215L391 227" stroke="#f8bc70" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="432" y="177" width="315" height="88" rx="15" fill="#211f24" stroke="#755945" stroke-width="1.25"/>
+  <text x="451" y="201" class="badge amber mono">HTTP 503</text>
+  <text x="451" y="232" font-size="26" font-weight="700">Anchor withheld</text>
+  <text x="451" y="252" class="small">All sources must be covered.</text>
+  <text x="52" y="288" class="small">Matching replies are not enough; missing evidence remains visible.</text>
+
+  <!-- Scenario two: complete, fresh evidence and a verified path to the lower tip. -->
+  <rect x="30" y="327" width="740" height="204" rx="19" fill="url(#top)" class="outline"/>
+  <circle cx="52" cy="355" r="5" fill="#6fe2c3"/>
+  <text x="67" y="362" class="section">02  Verified ancestry</text>
+  <text x="745" y="361" text-anchor="end" class="small mono">3 / 3 observed</text>
+  <g>
+    <rect x="52" y="387" width="85" height="88" rx="15" fill="#0c202b" class="outline"/>
+    <rect x="148" y="387" width="85" height="88" rx="15" fill="#0c202b" class="outline"/>
+    <rect x="244" y="387" width="85" height="88" rx="15" fill="#10302f" stroke="#4ba595"/>
+    <text x="94" y="412" text-anchor="middle" class="small">A</text>
+    <text x="190" y="412" text-anchor="middle" class="small">B</text>
+    <text x="286" y="412" text-anchor="middle" class="small">C</text>
+    <text x="94" y="446" text-anchor="middle" class="number mono">842</text>
+    <text x="190" y="446" text-anchor="middle" class="number mono">842</text>
+    <text x="286" y="446" text-anchor="middle" class="number mint mono">841</text>
+  </g>
+  <path class="wire" d="M329 431H432"/>
+  <path class="signal" d="M329 431H432"/>
+  <circle cx="397" cy="431" r="15" fill="#102927" stroke="#6fe2c3" stroke-width="1.5"/>
+  <path d="M389 431L395 437L406 425" fill="none" stroke="#6fe2c3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="432" y="387" width="315" height="88" rx="15" fill="#102927" stroke="#4ba595" stroke-width="1.25"/>
+  <text x="451" y="411" class="badge mint mono">HTTP 200</text>
+  <text x="451" y="442" font-size="26" font-weight="700">Read at 841</text>
+  <text x="451" y="462" class="small mono">842 → 841  verified path</text>
+  <text x="52" y="501" class="small">One verified path through every reported tip; lowest report selected.</text>
+
+  <path d="M30 550H770" stroke="#29465b" stroke-width="1"/>
+  <text x="30" y="576" class="small">Freshness · network and shard identity · full coverage · justified path</text>
+</svg>
