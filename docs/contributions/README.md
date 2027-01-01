@@ -1,10 +1,10 @@
 # Public RhoVision contribution evidence — Aria Fani
 
-This directory contains the complete public engineering contribution dossier v1.3, dated 31 December 2026. It records publicly inspectable implementation, review, formal-verification, CI and collaboration evidence, including the Rho Observer creator/lead-developer attribution and related RhoVision work. The five-page executive update introduces the recent public results and a prioritized portfolio; the complete prior v1.2 public record follows as a dated historical appendix, not a new census.
+The public engineering contribution dossier v1.4, dated 2 January 2027, records integration evidence and distinguishes proposal authorship from commit attribution. It includes the complete v1.3 historical record.
 
 ## Explore the evidence
 
-- [Read the complete public dossier (Markdown)](Aria_Fani_Engineering_Contribution_Dossier_Public_v1.3.md) — contribution record and executive update.
+- [Read the complete public dossier (Markdown)](Aria_Fani_Engineering_Contribution_Dossier_Public_v1.4.md) — contribution record and executive update.
 - [Rho Observer project website](https://rhovision-org.github.io/rho-observer/) — public project overview and access to its technical evidence.
 - [Dan Connolly's Rholo-on-Cloudflare architecture reference](https://git.inference.coop/dckc/mad-skills/src/commit/cde16324210daf68752d94ef49fcddcb8a212d4c/rholo-node-cloudflare/SKILL.md) — cites Rho Observer as an example for a read-only HTTP watcher, distinct from an experimental node observer and a validator. This source is a technical reference, not an endorsement.
 
@@ -12,4 +12,4 @@ The dossier records public engineering contributions and team integration, with 
 
 ## File integrity
 
-- Markdown SHA-256: `62c4ebc57e2e7752de1c13c36b35f99c00aafc1fdcdff73fd21ee6053410b73b`
+- Markdown SHA-256: `99f1e9e35e644f377839434aa0d86ebc36529b77479cb53568fd280e62c9a48b`
